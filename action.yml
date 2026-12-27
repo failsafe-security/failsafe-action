@@ -1,0 +1,115 @@
+name: "FailSafe Harness Security Audit"
+description: "Autonomous AI security auditing, code review, and vulnerability verification powered by FailSafe Harness (BYOK)."
+author: "FailSafe Security"
+
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  api-key:
+    description: "API key for your chosen LLM provider (GlassBreak, Gemini, OpenAI, Anthropic, DeepSeek, MiniMax, etc.)"
+    required: true
+  provider:
+    description: "Provider env var target: glassbreak | gemini | openai | anthropic | custom"
+    required: false
+    default: "glassbreak"
+  model:
+    description: "Model ID (default: failsafe.glassbreak-3.6-cyber)"
+    required: false
+    default: "failsafe.glassbreak-3.6-cyber"
+  base-url:
+    description: "Optional HTTPS custom OpenAI-compatible gateway base URL"
+    required: false
+    default: ""
+  target-path:
+    description: "Workspace path to audit or scan"
+    required: false
+    default: "."
+  command:
+    description: "Harness subcommand to run (scan | run)"
+    required: false
+    default: "scan"
+  extra-args:
+    description: "Additional CLI arguments passed to failsafe-harness"
+    required: false
+    default: ""
+  version:
+    description: "FailSafe Harness release version to install"
+    required: false
+    default: "1.7.2"
+
+outputs:
+  exit-code:
+    description: "Exit code returned by failsafe-harness"
+    value: ${{ steps.audit.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install FailSafe Harness (SHA-256 verified)
+      shell: bash
+      env:
+        FS_VERSION: ${{ inputs.version }}
+        FS_PINNED_VERSION: "1.7.2"
+        FS_PINNED_SHA256: "49398034067dc868394b4f60ee09625549789a9cdb7debb66692b1e07addda3a"
+      run: |
+        set -euo pipefail
+        TAR="failsafe-harness-${FS_VERSION}-runtime.tar.gz"
+        URL="https://github.com/failsafe-security/homebrew-tap/releases/download/v${FS_VERSION}/${TAR}"
+        TMP_DIR="$(mktemp -d)"
+        curl -fsSL "$URL" -o "${TMP_DIR}/${TAR}"
+        if [ "$FS_VERSION" = "$FS_PINNED_VERSION" ]; then
+          ACTUAL="$(sha256sum "${TMP_DIR}/${TAR}" | awk '{print $1}')"
+          if [ "$ACTUAL" != "$FS_PINNED_SHA256" ]; then
+            echo "::error::SHA-256 mismatch for ${TAR} (expected ${FS_PINNED_SHA256}, got ${ACTUAL})"
+            exit 1
+          fi
+        fi
+        mkdir -p "${TMP_DIR}/src"
+        tar -xzf "${TMP_DIR}/${TAR}" -C "${TMP_DIR}/src"
+        python -m venv "${RUNNER_TEMP}/failsafe-venv"
+        "${RUNNER_TEMP}/failsafe-venv/bin/python" -m pip install -q "${TMP_DIR}/src/failsafe-harness-${FS_VERSION}"
+        echo "${RUNNER_TEMP}/failsafe-venv/bin" >> "$GITHUB_PATH"
+        rm -rf "$TMP_DIR"
+
+    - name: Run FailSafe Harness
+      id: audit
+      shell: bash
+      env:
+        FS_API_KEY: ${{ inputs.api-key }}
+        FS_PROVIDER: ${{ inputs.provider }}
+        FS_MODEL: ${{ inputs.model }}
+        FS_BASE_URL: ${{ inputs.base-url }}
+        FS_TARGET: ${{ inputs.target-path }}
+        FS_CMD: ${{ inputs.command }}
+        FS_EXTRA_ARGS: ${{ inputs.extra-args }}
+      run: |
+        set -euo pipefail
+        case "$FS_PROVIDER" in
+          glassbreak) export GLASSBREAK_API_KEY="$FS_API_KEY" ;;
+          gemini)     export GEMINI_API_KEY="$FS_API_KEY" ;;
+          openai)     export OPENAI_API_KEY="$FS_API_KEY" ;;
+          anthropic)  export ANTHROPIC_API_KEY="$FS_API_KEY" ;;
+          *)          export GLASSBREAK_API_KEY="$FS_API_KEY" ;;
+        esac
+        if [ -n "$FS_BASE_URL" ]; then
+          export GLASSBREAK_BASE_URL="$FS_BASE_URL"
+        fi
+        ARGS=(--model "$FS_MODEL" --cwd "$FS_TARGET" "$FS_CMD")
+        if [ -n "$FS_EXTRA_ARGS" ]; then
+          # shellcheck disable=SC2206
+          EXTRA=($FS_EXTRA_ARGS)
+          ARGS+=("${EXTRA[@]}")
+        fi
+        set +e
+        failsafe-harness "${ARGS[@]}"
+        RC=$?
+        set -e
+        echo "exit_code=${RC}" >> "$GITHUB_OUTPUT"
+        exit "$RC"

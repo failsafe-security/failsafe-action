@@ -1,0 +1,33 @@
+FailSafe Harness — End-User License Agreement (Proprietary)
+Copyright (c) 2026 FailSafe Security. All rights reserved.
+
+1. License Grant.
+   FailSafe Security ("FailSafe") grants you a limited, revocable, non-exclusive,
+   non-transferable license to download, install, and run the FailSafe Harness
+   IDE extension and its bundled runtime solely for software development, code
+   review, and authorized security testing on systems you own or have explicit
+   written authorization to test.
+
+2. Restrictions.
+   You may not: (a) redistribute, resell, sublicense, or republish the extension
+   or bundled runtime as a standalone product or competing service; (b) remove or
+   alter any copyright, trademark, or proprietary notices; or (c) use the software
+   for unauthorized access, unlawful testing, or violation of applicable law.
+
+3. Third-Party Models & Services.
+   FailSafe Harness connects only to the AI model providers and endpoints you
+   explicitly configure (such as FailSafe GlassBreak, Google Gemini, OpenAI,
+   MiniMax, DeepSeek, Nebius, or custom endpoints). Your use of any third-party
+   model API is governed by that provider's terms and privacy policy.
+
+4. Disclaimer & Limitation of Liability.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL FAILSAFE SECURITY BE LIABLE FOR ANY INDIRECT,
+   INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING FROM USE OF
+   THE SOFTWARE.
+
+5. Third-Party Notices.
+   FailSafe Harness adapts certain public architectural patterns credited in the
+   bundled NOTICE file. Any third-party open-source dependencies installed into
+   your local Python environment (such as `anthropic`, `rich`, `prompt_toolkit`)
+   remain subject to their respective licenses.
