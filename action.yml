@@ -37,7 +37,7 @@ inputs:
   version:
     description: "FailSafe Harness release version to install"
     required: false
-    default: "1.7.2"
+    default: "1.8.1"
 
 outputs:
   exit-code:
@@ -56,8 +56,8 @@ runs:
       shell: bash
       env:
         FS_VERSION: ${{ inputs.version }}
-        FS_PINNED_VERSION: "1.7.2"
-        FS_PINNED_SHA256: "dc0beaa45d6598d07f276bb8dd8908892d63ae33e942ca09f9166d15af541f22"
+        FS_PINNED_VERSION: "1.8.1"
+        FS_PINNED_SHA256: "73b46b720a258125c684ab5c2d2c1367192b7e371790e80b26775a22ecf50dbb"
       run: |
         set -euo pipefail
         TAR="failsafe-harness-${FS_VERSION}-runtime.tar.gz"

@@ -1,6 +1,6 @@
 # FailSafe Harness Security Audit — GitHub Action
 
-Run autonomous AI security audits, vulnerability checks, and code reviews in GitHub Actions using **FailSafe Harness** (`v1.7.2`) — model-agnostic BYOK support for **FailSafe GlassBreak 3.6 Cyber**, Gemini, OpenAI, Anthropic, DeepSeek, MiniMax, and custom OpenAI-compatible endpoints.
+Run autonomous AI security audits, vulnerability checks, and code reviews in GitHub Actions using **FailSafe Harness** (`v1.8.1`) — model-agnostic BYOK support for **FailSafe GlassBreak 3.6 Cyber**, Gemini, OpenAI, Anthropic, DeepSeek, MiniMax, and custom OpenAI-compatible endpoints.
 
 ## Usage
 
@@ -37,7 +37,7 @@ jobs:
 | `target-path` | No | `.` | Directory to audit |
 | `command` | No | `scan` | Subcommand (`scan` or `run`) |
 | `extra-args` | No | `""` | Additional CLI flags |
-| `version` | No | `1.7.2` | Pinned FailSafe Harness release version |
+| `version` | No | `1.8.1` | Pinned FailSafe Harness release version |
 
 ## IDE Extensions & CLI
 
